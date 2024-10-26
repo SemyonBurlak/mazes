@@ -1,9 +1,13 @@
 package backend.academy.maze.io;
 
 import backend.academy.maze.Cell;
-import org.checkerframework.checker.units.qual.C;
+import backend.academy.maze.Maze;
+import backend.academy.maze.Terrain;
+import backend.academy.maze.game.GenerationAlgorithmOption;
+import backend.academy.maze.game.SolverAlgorithmOption;
+import backend.academy.maze.game.Submenu;
 import java.io.PrintStream;
-import java.util.Arrays;
+import java.util.List;
 
 public class ConsoleOutput {
 
@@ -13,155 +17,175 @@ public class ConsoleOutput {
         this.printStream = printStream;
     }
 
-    public void printMaze(Cell[][] maze) {
-        Symbol[][] cornerSymbols = selectCornerSymbols(maze);
+    public void renderMainMenu(
+        int[] mazeDimensions,
+        GenerationAlgorithmOption generationAlgorithmOption,
+        List<String> mainMenuOptions
+    ) {
 
-        for (int i = 0; i < maze.length; i++) {
-            for (int j = 0; j < maze[i].length; j++) {
-                printStream.print(cornerSymbols[i][j]);
-                printStream.print(maze[i][j].upWall() ? Symbol.HORIZONTAL_WALL : Symbol.HORIZONTAL_PATH);
-            }
-            printStream.print(cornerSymbols[i][maze[i].length]);
-            printStream.println();
-            for (int j = 0; j < maze[i].length; j++) {
-                printStream.print(maze[i][j].leftWall() ? Symbol.VERTICAL_WALL : Symbol.VERTICAL_PATH);
-                printStream.print(maze[i][j].filled() ? Symbol.FILLED_CELL : Symbol.EMPTY_CELL);
-            }
-            printStream.print(maze[i][maze[i].length - 1].rightWall() ? Symbol.VERTICAL_WALL : Symbol.VERTICAL_PATH);
-            printStream.println();
-        }
-        for (int j = 0; j < maze[0].length; j++) {
-            printStream.print(cornerSymbols[maze[maze.length - 1].length][j]);
-            printStream.print(maze[maze.length - 1][j].downWall() ? Symbol.HORIZONTAL_WALL : Symbol.HORIZONTAL_PATH);
-        }
-        printStream.print(cornerSymbols[maze.length][maze[maze.length - 1].length]);
+        printStream.println(
+            """
+                +================+
+                |                |
+                | MAZE GENERATOR |
+                |                |
+                +================+
+                """
+        );
 
+        renderMenuOption(mainMenuOptions);
+
+        printStream.println();
+
+        printStream.println("MAZE SIZE: " + mazeDimensions[1] + " x " + mazeDimensions[0]);
+        printStream.println("MAZE GENERATION ALGORITHM: " + generationAlgorithmOption.optionName());
+
+        printStream.println();
+
+        printExitOption();
     }
 
-    private Symbol[][] selectCornerSymbols(Cell[][] maze) {
-        Cell[][] extendedMaze = new Cell[maze.length + 2][maze[0].length + 2];
-        Symbol[][] cornerSymbols = new Symbol[maze.length + 1][maze[0].length + 1];
-        for (int i = 0; i < extendedMaze.length; i++) {
-            for (int j = 0; j < extendedMaze[i].length; j++) {
-                if (i == 0 && j == 0 ||
-                    i == extendedMaze.length - 1 && j == extendedMaze[0].length - 1 ||
-                    i == 0 && j == extendedMaze[0].length - 1 || i == extendedMaze.length - 1 && j == 0
-                ) {
-                    extendedMaze[i][j] = new Cell(false);
-                } else if (i == 0) {
-                    extendedMaze[i][j] = new Cell(false);
-                    extendedMaze[i][j].downWall(maze[i][j - 1].upWall());
-                } else if (j == 0) {
-                    extendedMaze[i][j] = new Cell(false);
-                    extendedMaze[i][j].rightWall(maze[i - 1][j].leftWall());
-                } else if (i == extendedMaze.length - 1) {
-                    extendedMaze[i][j] = new Cell(false);
-                    extendedMaze[i][j].upWall(maze[i - 2][j - 1].downWall());
-                } else if (j == extendedMaze[0].length - 1) {
-                    extendedMaze[i][j] = new Cell(false);
-                    extendedMaze[i][j].leftWall(maze[i - 1][j - 2].rightWall());
+    public void renderSolverMenu(
+        SolverAlgorithmOption solverAlgorithmOption,
+        Cell startCell,
+        Cell endCell,
+        List<String> solverOptions
+    ) {
+        printStream.println(
+            """
+                +=============+
+                |             |
+                | MAZE SOLVER |
+                |             |
+                +=============+
+                """
+        );
 
-                } else {
-                    extendedMaze[i][j] = maze[i - 1][j - 1];
+        renderMenuOption(solverOptions);
+        printStream.println();
+
+        printStream.println("SOLVER ALGORITHM: " + solverAlgorithmOption.optionName());
+        printStream.println("START CELL: " + "(" + startCell.col() + ", " + startCell.row() + ")");
+        printStream.println("END CELL: " + "(" + endCell.col() + ", " + endCell.row() + ")");
+
+        printStream.println();
+        printExitOption();
+    }
+
+    public void renderMaze(Maze maze) {
+        int rows = maze.height();
+        int cols = maze.width();
+        Symbol[][] intersectionSymbolsSymbols = getIntersectionSymbols(maze);
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < cols; col++) {
+                printStream.print(intersectionSymbolsSymbols[row][col]);
+                printStream.print(
+                    maze.getCell(row, col).upWall() ? WallSymbol.HORIZONTAL_WALL : WallSymbol.HORIZONTAL_PATH);
+            }
+            printStream.print(intersectionSymbolsSymbols[row][cols]);
+            printStream.println();
+            for (int col = 0; col < cols; col++) {
+                Cell cell = maze.getCell(row, col);
+                printStream.print(cell.leftWall() ? WallSymbol.VERTICAL_WALL : WallSymbol.VERTICAL_PATH);
+                printStream.print(getCellSymbol(cell));
+            }
+            printStream.print(
+                maze.getCell(row, cols - 1).rightWall() ? WallSymbol.VERTICAL_WALL : WallSymbol.VERTICAL_PATH);
+            printStream.println();
+        }
+        for (int col = 0; col < cols; col++) {
+            printStream.print(intersectionSymbolsSymbols[rows][col]);
+            printStream.print(
+                maze.getCell(rows - 1, col).downWall() ? WallSymbol.HORIZONTAL_WALL : WallSymbol.HORIZONTAL_PATH);
+        }
+        printStream.print(intersectionSymbolsSymbols[rows][cols]);
+        printStream.println();
+    }
+
+    public void renderOptionMenu(Submenu submenu, List<String> options) {
+        printStream.println(submenu.submenuName());
+
+        printStream.println();
+        renderMenuOption(options);
+        printStream.println();
+        printExitOption();
+    }
+
+    public void printCustomMazeSizeSelectionMessage(int min, int max) {
+        printStream.println("ENTER THE DIMENSIONS OF THE MAZE (MIN SIDE LENGTH: " + min + ", MAX: " + max + "):");
+    }
+
+    public void printCellSelectionMessage() {
+        printStream.println("ENTER COORDINATES");
+    }
+
+    public void pathNotFoundMessage() {
+        printStream.println("PATH NOT FOUND");
+    }
+
+    public void printIncorrectOptionMessage() {
+        printStream.println("INCORRECT OPTION");
+    }
+
+    private Symbol[][] getIntersectionSymbols(Maze maze) {
+
+        Symbol[][] symbols = new IntersectionSymbol[maze.height() + 1][maze.width() + 1];
+
+        Intersection[][] intersectionGrid = maze.generateIntersectionGrid();
+
+        for (int row = 0; row < intersectionGrid.length; row++) {
+            for (int col = 0; col < intersectionGrid[row].length; col++) {
+                Intersection intersection = intersectionGrid[row][col];
+                boolean[] walls =
+                    {intersection.rightWall(), intersection.upWall(), intersection.leftWall(), intersection.downWall()};
+
+                int bitMask = getBitMask(walls);
+
+                for (IntersectionSymbol symbol : IntersectionSymbol.values()) {
+                    if (bitMask == symbol.bitMask()) {
+                        symbols[row][col] = symbol;
+                    }
                 }
             }
         }
+        return symbols;
+    }
 
-        for (int i = 1; i < extendedMaze.length; i++) {
-            for (int j = 1; j < extendedMaze[i].length; j++) {
-                boolean[] walls = {
-                    false, // right wall
-                    false, // up wall
-                    false, // left wall
-                    false, // down wall
-                };
+    private void renderMenuOption(List<String> options) {
+        for (int i = 0; i < options.size(); i++) {
+            printStream.println("[" + (i + 1) + "] " + options.get(i));
+        }
+    }
 
-                walls[0] = extendedMaze[i][j].upWall();
-                walls[1] = extendedMaze[i - 1][j - 1].rightWall();
-                walls[2] = extendedMaze[i - 1][j - 1].downWall();
-                walls[3] = extendedMaze[i][j].leftWall();
+    private BitMaskSymbol getCellSymbol(Cell cell) {
 
-                if (walls[0] && walls[1] && walls[2] && walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.FULL_INTERSECTION;
-                } else if (!walls[0] && walls[1] && walls[2] && walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.LEFT_INTERSECTION;
-                } else if (walls[0] && !walls[1] && walls[2] && walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.DOWN_INTERSECTION;
-                } else if (walls[0] && walls[1] && !walls[2] && walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.RIGHT_INTERSECTION;
-                } else if (walls[0] && walls[1] && walls[2] && !walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.UPPER_INTERSECTION;
-                } else if (!walls[0] && !walls[1] && walls[2] && walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.DOWN_LEFT_CORNER;
-                } else if (!walls[0] && walls[1] && !walls[2] && walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.VERTICAL_WALL;
-                } else if (!walls[0] && walls[1] && walls[2] && !walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.UPPER_LEFT_CORNER;
-                } else if (walls[0] && !walls[1] && !walls[2] && walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.DOWN_RIGHT_CORNER;
-                } else if (walls[0] && !walls[1] && walls[2] && !walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.SHORT_HORIZONTAL_WALL;
-                } else if (walls[0] && walls[1] && !walls[2] && !walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.UPPER_RIGHT_CORNER;
-                } else if (!walls[0] && !walls[1] && !walls[2] && walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.SHORT_DOWN_WALL;
-                } else if (!walls[0] && !walls[1] && walls[2] && !walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.SHORT_LEFT_WALL;
-                } else if (!walls[0] && walls[1] && !walls[2] && !walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.SHORT_UPPER_WALL;
-                } else if (walls[0] && !walls[1] && !walls[2] && !walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.SHORT_RIGHT_WALL;
-                } else if (!walls[0] && !walls[1] && !walls[2] && !walls[3]) {
-                    cornerSymbols[i - 1][j - 1] = Symbol.VERTICAL_PATH;
-                }
+        boolean[] cellConditions = {cell.filled(), cell.terrain() == Terrain.COIN, cell.terrain() == Terrain.SWAMP};
+
+        int bitMask = getBitMask(cellConditions);
+
+        for (BitMaskSymbol symbol : CellSymbol.values()) {
+            if (bitMask == symbol.bitMask()) {
+                return symbol;
             }
         }
-        return cornerSymbols;
+        return null;
+    }
+
+    private void printExitOption() {
+        printStream.println("[0] EXIT");
+    }
+
+    private int getBitMask(boolean[] booleans) {
+        int bitMask = 0;
+        for (int i = 0; i < booleans.length; i++) {
+            bitMask += (booleans[i] ? 1 : 0) << booleans.length - i - 1;
+        }
+        return bitMask;
     }
 }
 
-enum Symbol {
-    EMPTY_CELL("    "),
-    FILLED_CELL(" ▓▓ "),
 
-    HORIZONTAL_PATH("    "),
-    VERTICAL_PATH(" "),
-    FILLED_HORIZONTAL_PATH(" ▓▓ "),
-    FILLED_VERTICAL_PATH("▓"),
 
-    HORIZONTAL_WALL("────"),
-    VERTICAL_WALL("│"),
 
-    SHORT_HORIZONTAL_WALL("─"),
-
-    SHORT_RIGHT_WALL("╶"),
-    SHORT_UPPER_WALL("╵"),
-    SHORT_LEFT_WALL("╴"),
-    SHORT_DOWN_WALL("╷"),
-
-    DOWN_RIGHT_CORNER("┌"),
-    DOWN_LEFT_CORNER("┐"),
-    UPPER_RIGHT_CORNER("└"),
-    UPPER_LEFT_CORNER("┘"),
-
-    RIGHT_INTERSECTION("├"),
-    DOWN_INTERSECTION("┬"),
-    LEFT_INTERSECTION("┤"),
-    UPPER_INTERSECTION("┴"),
-    FULL_INTERSECTION("┼"),
-
-    CORNER("+");
-
-    private final String symbol;
-
-    Symbol(String symbol) {
-        this.symbol = symbol;
-    }
-
-    @Override
-    public String toString() {
-        return symbol;
-    }
-}
 
 
