@@ -2,16 +2,8 @@ package backend.academy.maze.game;
 
 import backend.academy.maze.Cell;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Properties;
 import java.util.Random;
-import backend.academy.maze.generator.BFSMazeGenerator;
-import backend.academy.maze.generator.MazeGenerator;
-import backend.academy.maze.generator.PrimMazeGenerator;
-import backend.academy.maze.solver.AStarSolver;
-import backend.academy.maze.solver.BFSSolver;
-import backend.academy.maze.solver.Solver;
 import lombok.Getter;
 import lombok.Setter;
 
