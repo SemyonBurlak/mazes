@@ -12,7 +12,4 @@ public enum GenerationAlgorithmOption implements Option {
     GenerationAlgorithmOption(final String optionName) {
         this.optionName = optionName;
     }
-
 }
-
-

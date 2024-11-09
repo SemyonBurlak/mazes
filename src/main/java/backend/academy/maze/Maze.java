@@ -328,5 +328,3 @@ public class Maze {
         return extendedGrid;
     }
 }
-
-

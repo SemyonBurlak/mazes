@@ -39,4 +39,3 @@ public class ConsoleInput {
         return scanTwoIntegers(0, maxCol, 0, maxRow);
     }
 }
-

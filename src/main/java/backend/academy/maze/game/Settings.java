@@ -2,44 +2,52 @@ package backend.academy.maze.game;
 
 import backend.academy.maze.Cell;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Properties;
 import java.util.Random;
+import backend.academy.maze.generator.BFSMazeGenerator;
+import backend.academy.maze.generator.MazeGenerator;
+import backend.academy.maze.generator.PrimMazeGenerator;
+import backend.academy.maze.solver.AStarSolver;
+import backend.academy.maze.solver.BFSSolver;
+import backend.academy.maze.solver.Solver;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter @Setter
 public class Settings {
 
-    private final static Properties PROPERTIES = new ConfigLoader().getProperties(Path.of(
+    private static final Properties PROPERTIES = new ConfigLoader().getProperties(Path.of(
         "src/main/resources/config.properties"));
 
-    public final static int BOTTOM_MAZE_SIZE_LIMIT;
-    public final static int TOP_MAZE_SIZE_LIMIT;
+    public static final int BOTTOM_MAZE_SIZE_LIMIT;
+    public static final int TOP_MAZE_SIZE_LIMIT;
 
-    public final static int DEFAULT_CELL_COST;
+    public static final int DEFAULT_CELL_COST;
 
-    public final static float COIN_PROBABILITY;
-    public final static int COIN_CELL_COST;
+    public static final float COIN_PROBABILITY;
+    public static final int COIN_CELL_COST;
 
-    public final static float SWAMP_PROBABILITY;
-    public final static int SWAMP_CELL_COST;
+    public static final float SWAMP_PROBABILITY;
+    public static final int SWAMP_CELL_COST;
 
-    public final static MazeSizeOption DEFAULT_MAZE_SIZE;
-    public final static GenerationAlgorithmOption DEFAULT_MAZE_GENERATION_ALGORITHM;
-    public final static SolverAlgorithmOption DEFAULT_SOLVER;
+    public static final MazeSizeOption DEFAULT_MAZE_SIZE;
+    public static final GenerationAlgorithmOption DEFAULT_MAZE_GENERATION_ALGORITHM;
+    public static final SolverAlgorithmOption DEFAULT_SOLVER;
 
-    public final static String GREEN_COLOR = "\033[0;32m";
-    public final static String RESET_COLOR = "\033[0m";
+    public static final String GREEN_COLOR = "\033[0;32m";
+    public static final String RESET_COLOR = "\033[0m";
 
-    public final static int GENERATE_MAZE_OPTION = 1;
-    public final static int SELECT_MAZE_SIZE_OPTION = 2;
-    public final static int SELECT_MAZE_GENERATION_ALGORITHM = 3;
+    public static final int GENERATE_MAZE_OPTION = 1;
+    public static final int SELECT_MAZE_SIZE_OPTION = 2;
+    public static final int SELECT_MAZE_GENERATION_ALGORITHM = 3;
 
-    public final static int SOLVE_MAZE_OPTION = 1;
-    public final static int SELECT_SOLVER_OPTION = 2;
-    public final static int SELECT_PATH_POINTS_OPTION = 3;
+    public static final int SOLVE_MAZE_OPTION = 1;
+    public static final int SELECT_SOLVER_OPTION = 2;
+    public static final int SELECT_PATH_POINTS_OPTION = 3;
 
-    public final static int EXIT_OPTION = 0;
+    public static final int EXIT_OPTION = 0;
 
     private Random random;
 
@@ -73,6 +81,7 @@ public class Settings {
         }
         switch (PROPERTIES.getProperty("default_solver")) {
             case "astar" -> DEFAULT_SOLVER = SolverAlgorithmOption.A_STAR;
+            case "bfs" -> DEFAULT_SOLVER = SolverAlgorithmOption.BFS;
             default -> throw new RuntimeException("Default solver is not correct");
         }
 

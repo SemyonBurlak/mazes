@@ -15,6 +15,7 @@ import java.io.PrintStream;
 import java.util.Arrays;
 import java.util.InputMismatchException;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -23,6 +24,15 @@ import java.util.Random;
  * and allows the player to generate and solve mazes using different algorithms.
  */
 public class Game {
+    private static final Map<GenerationAlgorithmOption, MazeGenerator> GENERATOR_MAP = Map.of(
+        GenerationAlgorithmOption.PRIM, new PrimMazeGenerator(),
+        GenerationAlgorithmOption.BFS, new BFSMazeGenerator()
+    );
+
+    private static final Map<SolverAlgorithmOption, Solver> SOLVER_MAP = Map.of(
+        SolverAlgorithmOption.A_STAR, new AStarSolver(),
+        SolverAlgorithmOption.BFS, new BFSSolver()
+    );
 
     private final Settings settings;
 
@@ -144,32 +154,17 @@ public class Game {
                 case Settings.SELECT_PATH_POINTS_OPTION -> askForPathCellsCoordinates(maze);
                 default -> throw new InputMismatchException();
             }
-
         }
     }
 
     private Maze getMaze(int rows, int cols) {
-        MazeGenerator mazeGenerator;
-        // Selects the maze generation algorithm
-        switch (settings.generationAlgorithmOption()) {
-            case PRIM -> mazeGenerator = new PrimMazeGenerator(settings.random());
-            case BFS -> mazeGenerator = new BFSMazeGenerator(settings.random());
-            default -> throw new IllegalArgumentException("Generation algorithm have not been chosen");
-        }
+        MazeGenerator mazeGenerator = GENERATOR_MAP.get(settings.generationAlgorithmOption());
         // Generate the maze
         return Maze.generateMaze(mazeGenerator, rows, cols, settings.random());
     }
 
     private Solver getSolver() {
-        Solver solver;
-
-        switch (settings.solverAlgorithmOption()) {
-            case A_STAR -> solver = new AStarSolver();
-            case BFS -> solver = new BFSSolver();
-            default -> throw new IllegalArgumentException("Solver algorithm have not been chosen");
-        }
-
-        return solver;
+        return SOLVER_MAP.get(settings.solverAlgorithmOption());
     }
 
     private void askForMazeSize() {

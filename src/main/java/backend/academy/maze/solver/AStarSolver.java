@@ -80,5 +80,3 @@ public class AStarSolver implements Solver {
         return Math.abs(startCell.row() - endCell.row()) + Math.abs(startCell.col() - endCell.col());
     }
 }
-
-
